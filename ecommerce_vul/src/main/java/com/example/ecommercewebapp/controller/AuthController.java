@@ -138,12 +138,10 @@ public class AuthController {
                             @RequestParam String password,
                             @RequestParam String name,
                             @RequestParam String lastname,
-                            @RequestParam(required = false) String role, // mass assignment
                             @RequestParam(required = false) String next,
                             Model model) {
-        // Mass assignment: the form (and anyone scripting the endpoint) can
-        // submit role=admin directly; nothing here restricts it to "user".
-        String effectiveRole = (role == null || role.isBlank()) ? "user" : role;
+        // Ignore any client-supplied role; new accounts are always normal users.
+        String effectiveRole = "user";
 
         jdbcTemplate.update(
                 "INSERT INTO users (id, name, lastname, address, contact_number, email_address, username, password, role) " +
