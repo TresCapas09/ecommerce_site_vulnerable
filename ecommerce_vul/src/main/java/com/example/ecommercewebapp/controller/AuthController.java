@@ -103,10 +103,7 @@ public class AuthController {
         userCookie.setPath("/");
         response.addCookie(userCookie);
 
-        // Open redirect: "next" goes straight into the Location header with
-        // no check that it's a same-site path (should validate it starts
-        // with "/" and nothing else, e.g. no "//" or "http(s)://").
-        if (next != null && !next.isBlank()) {
+        if (isLocalPath(next)) {
             return "redirect:" + next;
         }
         return "redirect:/catalog";
@@ -150,10 +147,15 @@ public class AuthController {
                         "VALUES (gen_random_uuid(), ?, ?, 'Not provided', 'Not provided', ?, ?, ?, ?)",
                 name, lastname, username + "@example.com", username, password, effectiveRole);
 
-        if (next != null && !next.isBlank()) {
-            // Same unvalidated pass-through as /login - open redirect.
+        if (isLocalPath(next)) {
             return "redirect:/login?next=" + next;
         }
         return "redirect:/login";
+    }
+
+    // Only redirect to a local path; reject absolute or protocol-relative URLs
+    // ("//host" and "/\host" are both treated as another host by browsers).
+    private static boolean isLocalPath(String next) {
+        return next != null && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\");
     }
 }
